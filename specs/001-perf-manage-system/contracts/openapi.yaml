@@ -1,0 +1,87 @@
+openapi: 3.0.1
+info:
+  title: Performance Management System API
+  description: API for the Objective Planning Module.
+  version: v1.0
+
+paths:
+  /api/objectives:
+    get:
+      tags:
+        - Objectives
+      summary: Gets the objectives for the current employee.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Objective'
+    post:
+      tags:
+        - Objectives
+      summary: Creates or updates and submits the employee's objectives.
+      description: >
+        Takes a list of objectives. The backend will validate them (weighting, count) 
+        and if valid, set their status to 'PendingApproval'.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/ObjectiveInput'
+      responses:
+        '200':
+          description: Objectives submitted successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Objective'
+        '400':
+          description: Bad Request - Validation failed (e.g., weights do not sum to 100).
+
+components:
+  schemas:
+    Objective:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        weight:
+          type: integer
+          format: int32
+        progress:
+          type: integer
+          format: int32
+        status:
+          type: string
+          enum: [Draft, PendingApproval, Approved, Rejected]
+        comments:
+          type: string
+
+    ObjectiveInput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+          description: The existing objective ID for updates. Null for new objectives.
+        title:
+          type: string
+        description:
+          type: string
+        weight:
+          type: integer
+          format: int32
